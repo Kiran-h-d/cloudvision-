@@ -1,0 +1,1228 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>CloudVision | Intelligent CCTV Monitoring</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+          rel="stylesheet">
+
+    <style>
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #080d1a;
+            color: #e5eaf5;
+        }
+
+        .layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* SIDEBAR */
+
+        .sidebar {
+            width: 245px;
+            background: #0d1528;
+            border-right: 1px solid #202d45;
+            padding: 28px 20px;
+            position: fixed;
+            height: 100vh;
+        }
+
+        .logo {
+            font-size: 23px;
+            font-weight: 800;
+            color: #42c8ff;
+            margin-bottom: 10px;
+        }
+
+        .logo span {
+            color: white;
+        }
+
+        .sidebar-subtitle {
+            color: #7f8da8;
+            font-size: 11px;
+            margin-bottom: 40px;
+        }
+
+        .menu-title {
+            color: #687994;
+            font-size: 11px;
+            font-weight: 700;
+            margin: 25px 0 12px;
+            letter-spacing: 1px;
+        }
+
+        .menu a {
+            display: block;
+            padding: 13px 14px;
+            margin-bottom: 8px;
+            border-radius: 9px;
+            color: #9baac2;
+            text-decoration: none;
+            font-size: 13px;
+            transition: 0.2s;
+        }
+
+        .menu a.active,
+        .menu a:hover {
+            background: #172b48;
+            color: #42c8ff;
+        }
+
+        .system-card {
+            position: absolute;
+            bottom: 25px;
+            left: 20px;
+            right: 20px;
+            background: #142b31;
+            border: 1px solid #24534f;
+            padding: 15px;
+            border-radius: 12px;
+        }
+
+        .system-card p {
+            font-size: 12px;
+            color: #9cb9b8;
+            margin-bottom: 7px;
+        }
+
+        .system-card strong {
+            color: #49e0a5;
+            font-size: 13px;
+        }
+
+        /* MAIN CONTENT */
+
+        .main {
+            margin-left: 245px;
+            width: calc(100% - 245px);
+            padding: 30px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            gap: 15px;
+        }
+
+        .topbar h1 {
+            font-size: 25px;
+            font-weight: 800;
+        }
+
+        .topbar p {
+            color: #8291aa;
+            font-size: 12px;
+            margin-top: 7px;
+        }
+
+        .live-status {
+            background: #142c30;
+            border: 1px solid #28604f;
+            padding: 10px 15px;
+            border-radius: 30px;
+            color: #4be0a7;
+            font-size: 12px;
+            white-space: nowrap;
+        }
+
+        .dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background: #42e6a5;
+            border-radius: 50%;
+            margin-right: 7px;
+        }
+
+        /* SECTION */
+
+        .section-title {
+            font-size: 16px;
+            font-weight: 700;
+            margin: 28px 0 17px;
+        }
+
+        /* METRIC CARDS */
+
+        .metrics {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 17px;
+        }
+
+        .card {
+            background: #111c30;
+            border: 1px solid #22314a;
+            padding: 21px;
+            border-radius: 14px;
+            transition: 0.2s;
+            min-width: 0;
+        }
+
+        .card:hover {
+            transform: translateY(-3px);
+            border-color: #319ed0;
+        }
+
+        .card-label {
+            font-size: 12px;
+            color: #8b9bb5;
+        }
+
+        .card-value {
+            font-size: 27px;
+            font-weight: 800;
+            margin-top: 15px;
+            color: #f2f7ff;
+            overflow-wrap: anywhere;
+        }
+
+        .card-info {
+            color: #42c8ff;
+            font-size: 11px;
+            margin-top: 9px;
+        }
+
+        .blue {
+            border-top: 3px solid #38bdf8;
+        }
+
+        .green {
+            border-top: 3px solid #35d69a;
+        }
+
+        .purple {
+            border-top: 3px solid #a78bfa;
+        }
+
+        .orange {
+            border-top: 3px solid #fbbf24;
+        }
+
+        /* CHARTS */
+
+        .charts {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+        }
+
+        .chart-card {
+            background: #111c30;
+            border: 1px solid #22314a;
+            border-radius: 14px;
+            padding: 22px;
+            min-width: 0;
+        }
+
+        .chart-card h3 {
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+
+        .chart-container {
+            height: 260px;
+            position: relative;
+        }
+
+        /* TABLES */
+
+        .table-card {
+            background: #111c30;
+            border: 1px solid #22314a;
+            border-radius: 14px;
+            padding: 22px;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 550px;
+        }
+
+        th {
+            text-align: left;
+            font-size: 11px;
+            color: #8494af;
+            padding: 14px 10px;
+            border-bottom: 1px solid #293751;
+        }
+
+        td {
+            padding: 14px 10px;
+            font-size: 12px;
+            color: #d4ddec;
+            border-bottom: 1px solid #202e46;
+            overflow-wrap: anywhere;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        .badge {
+            background: #153d34;
+            color: #4be0a7;
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 10px;
+        }
+
+        .empty {
+            color: #77869f;
+            text-align: center;
+            padding: 25px;
+        }
+
+        /* PROCESSING STATUS */
+
+        .status-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 17px;
+        }
+
+        .status-box {
+            background: #111c30;
+            border: 1px solid #22314a;
+            border-radius: 13px;
+            padding: 20px;
+        }
+
+        .status-box p {
+            color: #8999b3;
+            font-size: 12px;
+        }
+
+        .status-box h2 {
+            margin-top: 12px;
+            font-size: 25px;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 35px 10px 10px;
+            color: #64748b;
+            font-size: 11px;
+        }
+
+        @media(max-width: 1100px) {
+
+            .metrics {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+        }
+
+        @media(max-width: 750px) {
+
+            .sidebar {
+                display: none;
+            }
+
+            .main {
+                margin-left: 0;
+                width: 100%;
+                padding: 18px;
+            }
+
+            .charts {
+                grid-template-columns: 1fr;
+            }
+
+            .status-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .topbar {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+        }
+
+        @media(max-width: 450px) {
+
+            .metrics {
+                grid-template-columns: 1fr;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<div class="layout">
+
+    <!-- SIDEBAR -->
+
+    <aside class="sidebar">
+
+        <div class="logo">CLOUD<span>VISION</span></div>
+
+        <div class="sidebar-subtitle">
+            AI-POWERED CCTV STORAGE OPTIMIZATION
+        </div>
+
+        <div class="menu-title">MAIN MENU</div>
+
+        <div class="menu">
+
+            <a href="#overview" class="active">◈ Dashboard</a>
+
+            <a href="#analytics">▤ Analytics</a>
+
+            <a href="#events">◉ AI Events</a>
+
+            <a href="#uploads">☁ Cloud Uploads</a>
+
+            <a href="#reports">▧ Storage Reports</a>
+
+        </div>
+
+        <div class="system-card">
+
+            <p>APPLICATION STATUS</p>
+
+            <strong>
+                <span class="dot"></span>
+                Dashboard Online
+            </strong>
+
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN DASHBOARD -->
+
+    <main class="main">
+
+        <!-- HEADER -->
+
+        <header class="topbar" id="overview">
+
+            <div>
+
+                <h1>CloudVision Dashboard</h1>
+
+                <p>
+                    Intelligent CCTV Monitoring & Storage Optimization
+                </p>
+
+            </div>
+
+            <div class="live-status">
+
+                <span class="dot"></span>
+
+                AUTO REFRESH ENABLED
+
+            </div>
+
+        </header>
+
+
+        <!-- OVERVIEW -->
+
+        <h2 class="section-title">System Overview</h2>
+
+        <section class="metrics">
+
+            <div class="card blue">
+
+                <div class="card-label">Total CCTV Recordings</div>
+
+                <div class="card-value" id="totalRecordings">0</div>
+
+                <div class="card-info">Original video files</div>
+
+            </div>
+
+
+            <div class="card purple">
+
+                <div class="card-label">AI Detected Events</div>
+
+                <div class="card-value" id="totalEvents">0</div>
+
+                <div class="card-info">Event clips generated</div>
+
+            </div>
+
+
+            <div class="card green">
+
+                <div class="card-label">Storage Saved</div>
+
+                <div class="card-value" id="totalSaved">0 MB</div>
+
+                <div class="card-info">Latest storage report</div>
+
+            </div>
+
+
+            <div class="card orange">
+
+                <div class="card-label">Successful Cloud Uploads</div>
+
+                <div class="card-value" id="totalUploads">0</div>
+
+                <div class="card-info">Backblaze B2 uploads</div>
+
+            </div>
+
+        </section>
+
+
+        <!-- STORAGE DETAILS -->
+
+        <h2 class="section-title">Storage Optimization</h2>
+
+        <section class="metrics">
+
+            <div class="card">
+
+                <div class="card-label">Original Video Size</div>
+
+                <div class="card-value" id="originalSize">0 MB</div>
+
+            </div>
+
+
+            <div class="card">
+
+                <div class="card-label">Compressed Video Size</div>
+
+                <div class="card-value" id="compressedSize">0 MB</div>
+
+            </div>
+
+
+            <div class="card">
+
+                <div class="card-label">Compression Savings</div>
+
+                <div class="card-value" id="savingsPercentage">0%</div>
+
+            </div>
+
+
+            <div class="card">
+
+                <div class="card-label">Estimated Monthly Cost</div>
+
+                <div class="card-value" id="monthlyCost">$0</div>
+
+            </div>
+
+        </section>
+
+
+        <!-- CHARTS -->
+
+        <h2 class="section-title" id="analytics">Storage Analytics</h2>
+
+        <section class="charts">
+
+            <div class="chart-card">
+
+                <h3>Original vs Compressed Storage</h3>
+
+                <div class="chart-container">
+
+                    <canvas id="storageChart"></canvas>
+
+                </div>
+
+            </div>
+
+
+            <div class="chart-card">
+
+                <h3>Storage Savings Percentage</h3>
+
+                <div class="chart-container">
+
+                    <canvas id="savingsChart"></canvas>
+
+                </div>
+
+            </div>
+
+
+            <div class="chart-card">
+
+                <h3>Storage Cost History</h3>
+
+                <div class="chart-container">
+
+                    <canvas id="costChart"></canvas>
+
+                </div>
+
+            </div>
+
+
+            <div class="chart-card">
+
+                <h3>Video Processing Overview</h3>
+
+                <div class="chart-container">
+
+                    <canvas id="processingChart"></canvas>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- PROCESSING STATUS -->
+
+        <h2 class="section-title">CCTV Processing Status</h2>
+
+        <section class="status-grid">
+
+            <div class="status-box">
+
+                <p>Processed Recordings</p>
+
+                <h2 id="processedRecordings">0</h2>
+
+            </div>
+
+
+            <div class="status-box">
+
+                <p>Pending Recordings</p>
+
+                <h2 id="pendingRecordings">0</h2>
+
+            </div>
+
+
+            <div class="status-box">
+
+                <p>Compressed Video Files</p>
+
+                <h2 id="compressedFiles">0</h2>
+
+            </div>
+
+        </section>
+
+
+        <!-- EVENT HISTORY -->
+
+        <h2 class="section-title" id="events">Recent AI Events</h2>
+
+        <div class="table-card">
+
+            <table>
+
+                <thead>
+
+                    <tr>
+
+                        <th>EVENT NAME</th>
+
+                        <th>ORIGINAL SIZE</th>
+
+                        <th>COMPRESSED SIZE</th>
+
+                        <th>SAVED</th>
+
+                        <th>SAVINGS</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody id="eventHistoryBody">
+
+                    <tr>
+                        <td colspan="5" class="empty">
+                            No event records available
+                        </td>
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+
+        <!-- CLOUD UPLOAD HISTORY -->
+
+        <h2 class="section-title" id="uploads">Cloud Upload History</h2>
+
+        <div class="table-card">
+
+            <table>
+
+                <thead>
+
+                    <tr>
+
+                        <th>FILE NAME</th>
+
+                        <th>UPLOAD STATUS</th>
+
+                        <th>CLOUD STORAGE</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody id="uploadHistoryBody">
+
+                    <tr>
+                        <td colspan="3" class="empty">
+                            No upload records available
+                        </td>
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+
+        <!-- STORAGE REPORT HISTORY -->
+
+        <h2 class="section-title" id="reports">Storage Report History</h2>
+
+        <div class="table-card">
+
+            <table>
+
+                <thead>
+
+                    <tr>
+
+                        <th>TIMESTAMP</th>
+
+                        <th>ORIGINAL</th>
+
+                        <th>COMPRESSED</th>
+
+                        <th>SAVED</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody id="storageHistoryBody">
+
+                    <tr>
+                        <td colspan="4" class="empty">
+                            No storage reports available
+                        </td>
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+
+        <div class="footer">
+
+            CloudVision | AI-Powered Intelligent CCTV Storage Optimization
+
+            <br><br>
+
+            Dashboard data refreshes automatically every 10 seconds.
+
+        </div>
+
+    </main>
+
+</div>
+
+
+<!-- JAVASCRIPT -->
+
+<script>
+
+    // =====================================
+    // CHART CONFIGURATION
+    // =====================================
+
+    Chart.defaults.color = "#9baac2";
+
+    Chart.defaults.font.family = "Inter";
+
+
+    const storageChart = new Chart(
+        document.getElementById("storageChart"),
+        {
+            type: "bar",
+
+            data: {
+                labels: ["Original", "Compressed"],
+
+                datasets: [{
+                    label: "Storage (MB)",
+                    data: [0, 0],
+                    backgroundColor: ["#38bdf8", "#35d69a"],
+                    borderRadius: 8
+                }]
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        }
+    );
+
+
+    const savingsChart = new Chart(
+        document.getElementById("savingsChart"),
+        {
+            type: "doughnut",
+
+            data: {
+                labels: ["Saved", "Remaining"],
+
+                datasets: [{
+                    data: [0, 100],
+                    backgroundColor: ["#35d69a", "#25334b"],
+                    borderWidth: 0
+                }]
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false
+            }
+        }
+    );
+
+
+    const costChart = new Chart(
+        document.getElementById("costChart"),
+        {
+            type: "line",
+
+            data: {
+                labels: [],
+                datasets: [{
+                    label: "Estimated Monthly Cost ($)",
+                    data: [],
+                    borderColor: "#a78bfa",
+                    backgroundColor: "rgba(167,139,250,0.15)",
+                    fill: true,
+                    tension: 0.35
+                }]
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        }
+    );
+
+
+    const processingChart = new Chart(
+        document.getElementById("processingChart"),
+        {
+            type: "doughnut",
+
+            data: {
+                labels: ["Processed", "Pending"],
+
+                datasets: [{
+                    data: [0, 0],
+                    backgroundColor: ["#38bdf8", "#fbbf24"],
+                    borderWidth: 0
+                }]
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false
+            }
+        }
+    );
+
+
+    // =====================================
+    // HELPER FUNCTIONS
+    // =====================================
+
+    function setText(id, value) {
+
+        document.getElementById(id).textContent = value;
+
+    }
+
+
+    function formatMB(value) {
+
+        return Number(value || 0).toFixed(2) + " MB";
+
+    }
+
+
+    function renderTable(bodyId, rows, columns, emptyMessage) {
+
+        const body = document.getElementById(bodyId);
+
+        body.replaceChildren();
+
+        if (!rows || rows.length === 0) {
+
+            const tr = document.createElement("tr");
+
+            const td = document.createElement("td");
+
+            td.colSpan = columns.length;
+
+            td.className = "empty";
+
+            td.textContent = emptyMessage;
+
+            tr.appendChild(td);
+
+            body.appendChild(tr);
+
+            return;
+        }
+
+        rows.slice().reverse().forEach(row => {
+
+            const tr = document.createElement("tr");
+
+            columns.forEach(column => {
+
+                const td = document.createElement("td");
+
+                const value = column.value(row);
+
+                if (column.badge) {
+
+                    const span = document.createElement("span");
+
+                    span.className = "badge";
+
+                    span.textContent = value;
+
+                    td.appendChild(span);
+
+                } else {
+
+                    td.textContent = value;
+
+                }
+
+                tr.appendChild(td);
+
+            });
+
+            body.appendChild(tr);
+
+        });
+
+    }
+
+
+    // =====================================
+    // UPDATE DASHBOARD
+    // =====================================
+
+    async function refreshDashboard() {
+
+        try {
+
+            const response = await fetch(
+                "/api/dashboard",
+                { cache: "no-store" }
+            );
+
+            if (!response.ok) {
+
+                throw new Error("Dashboard API request failed");
+
+            }
+
+            const data = await response.json();
+
+
+            // METRIC CARDS
+
+            setText(
+                "totalRecordings",
+                data.total_recordings
+            );
+
+            setText(
+                "totalEvents",
+                data.events
+            );
+
+            setText(
+                "totalSaved",
+                formatMB(data.saved)
+            );
+
+            setText(
+                "totalUploads",
+                data.uploaded
+            );
+
+
+            // STORAGE DETAILS
+
+            setText(
+                "originalSize",
+                formatMB(data.original)
+            );
+
+            setText(
+                "compressedSize",
+                formatMB(data.compressed)
+            );
+
+            setText(
+                "savingsPercentage",
+                Number(data.savings || 0).toFixed(2) + "%"
+            );
+
+            setText(
+                "monthlyCost",
+                "$" + Number(data.cost || 0).toFixed(6)
+            );
+
+
+            // PROCESSING STATUS
+
+            setText(
+                "processedRecordings",
+                data.processed_recordings
+            );
+
+            setText(
+                "pendingRecordings",
+                data.pending_recordings
+            );
+
+            setText(
+                "compressedFiles",
+                data.compressed_files
+            );
+
+
+            // STORAGE COMPARISON CHART
+
+            storageChart.data.datasets[0].data = [
+                data.original,
+                data.compressed
+            ];
+
+            storageChart.update();
+
+
+            // SAVINGS CHART
+
+            const savings = Math.min(
+                100,
+                Math.max(0, Number(data.savings || 0))
+            );
+
+            savingsChart.data.datasets[0].data = [
+                savings,
+                100 - savings
+            ];
+
+            savingsChart.update();
+
+
+            // COST HISTORY CHART
+
+            const history = data.history || [];
+
+            costChart.data.labels = history.map(
+                item => item.date
+                    ? item.date.replace("T", " ").substring(0, 16)
+                    : ""
+            );
+
+            costChart.data.datasets[0].data = history.map(
+                item => item.cost
+            );
+
+            costChart.update();
+
+
+            // PROCESSING CHART
+
+            processingChart.data.datasets[0].data = [
+                data.processed_recordings,
+                data.pending_recordings
+            ];
+
+            processingChart.update();
+
+
+            // EVENT HISTORY TABLE
+
+            renderTable(
+                "eventHistoryBody",
+                data.event_history,
+                [
+                    {
+                        value: row => row.name
+                    },
+                    {
+                        value: row => formatMB(row.original)
+                    },
+                    {
+                        value: row => formatMB(row.compressed)
+                    },
+                    {
+                        value: row => formatMB(row.saved)
+                    },
+                    {
+                        value: row =>
+                            Number(row.savings || 0).toFixed(2) + "%"
+                    }
+                ],
+                "No event records available"
+            );
+
+
+            // UPLOAD HISTORY TABLE
+
+            renderTable(
+                "uploadHistoryBody",
+                data.upload_history,
+                [
+                    {
+                        value: row => row.name
+                    },
+                    {
+                        value: row => row.status,
+                        badge: true
+                    },
+                    {
+                        value: () => "Backblaze B2"
+                    }
+                ],
+                "No upload records available"
+            );
+
+
+            // STORAGE HISTORY TABLE
+
+            renderTable(
+                "storageHistoryBody",
+                history,
+                [
+                    {
+                        value: row => row.date
+                    },
+                    {
+                        value: row => formatMB(row.original)
+                    },
+                    {
+                        value: row => formatMB(row.compressed)
+                    },
+                    {
+                        value: row => formatMB(row.saved)
+                    }
+                ],
+                "No storage reports available"
+            );
+
+            console.log(
+                "[SUCCESS] Dashboard updated:",
+                new Date().toLocaleTimeString()
+            );
+
+        }
+
+        catch (error) {
+
+            console.error(
+                "[ERROR] Dashboard refresh failed:",
+                error
+            );
+
+        }
+
+    }
+
+
+    // =====================================
+    // INITIAL LOAD
+    // =====================================
+
+    refreshDashboard();
+
+
+    // =====================================
+    // AUTO REFRESH EVERY 10 SECONDS
+    // =====================================
+
+    setInterval(
+        refreshDashboard,
+        10000
+    );
+
+
+</script>
+
+</body>
+
+</html>
